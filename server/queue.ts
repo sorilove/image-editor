@@ -12,6 +12,7 @@ import {
   missingQuotes,
   reason,
   runtimeErrors,
+  singleReference,
 } from './policy.js';
 
 export const python = pythonPath(root);
@@ -171,6 +172,7 @@ export class Queue extends EventEmitter {
         enhancer: r.enhancer ?? 'builtin',
         enhancer_spec: job.model.enhancer,
         reference_paths: r.references.map(resolveAsset),
+        reference_size: r.references.length === 1 ? singleReference : 512,
         mask_path: r.mask ? resolveAsset(r.mask) : null,
         output_paths: this.destinations.map((id) => pathOf({ kind: 'outputs', id })),
       };

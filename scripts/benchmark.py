@@ -2,6 +2,7 @@
 
 import json
 import os
+import shutil
 import subprocess
 import sys
 import time
@@ -40,7 +41,7 @@ def run(
     global proc
     if (out / f"{name}.json").exists() and Path(png(name)).exists():
         return
-    if os.statvfs(out).f_bavail * os.statvfs(out).f_frsize < 5 * 1024**3:
+    if shutil.disk_usage(out).free < 5 * 1024**3:
         raise RuntimeError("Low disk space, pausing before " + name)
     if (out / "pause").exists():
         raise SystemExit("Paused between jobs")
@@ -86,7 +87,7 @@ def run(
         ImageDraw.Draw(matte).ellipse((w * 0.2, h * 0.04, w * 0.8, h * 0.96), fill=255)
         matte.save(png("mask"))
         req["mask_path"] = png("mask")
-    print(time.strftime("%T"), "START", name, flush=True)
+    print(time.strftime("%H:%M:%S"), "START", name, flush=True)
     proc.stdin.write(json.dumps(req) + "\n")
     proc.stdin.flush()
     for line in proc.stdout:
@@ -119,7 +120,7 @@ def run(
                 )
                 result["outside_max"] = max(h for l, h in delta.getextrema())
             print(
-                time.strftime("%T"),
+                time.strftime("%H:%M:%S"),
                 "FINISH",
                 name,
                 elapsed,

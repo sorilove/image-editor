@@ -7,7 +7,7 @@
 | 환경 | 개발과 테스트 | 실제 AI 생성·편집 |
 | --- | --- | --- |
 | Apple Silicon Mac | 가능 | Metal 사용 |
-| Windows | PowerShell 또는 `.cmd` 파일 | Windows용 개발 모드에서는 모의 결과만 제공합니다. NVIDIA GPU가 있다면 아래 WSL 2 설정을 참고하세요. |
+| Windows | PowerShell 또는 `.cmd` 파일 | x64 NVIDIA GPU와 CUDA 13 드라이버로 직접 실행 가능 |
 | Linux x64 및 WSL 2 | 가능 | NVIDIA CUDA 13 경로 제공 · GPU 실기 검증 전 |
 | Intel Mac | 가능 | 개발 모드만 지원 |
 
@@ -44,7 +44,7 @@ npm test
 npm run dev
 ```
 
-Windows에서는 [setup.cmd](setup.cmd)를 한 번 실행한 뒤 [dev.cmd](dev.cmd)를 열면 됩니다. PowerShell에서는 아래처럼 실행할 수 있습니다.
+모델 없이 개발하려면 PowerShell에서 다음 명령을 실행하세요. 이후 [dev.cmd](dev.cmd)로 개발 서버를 시작할 수 있습니다.
 
 ```powershell
 npm.cmd run setup
@@ -64,6 +64,33 @@ npm.cmd run dev
 
 모델 파일은 Git에 포함하지 않습니다. 두 모델에서 동일한 파일을 공유하면 약 **25.6GiB**, 별도 복사하면 약 **34.4GiB**를 사용합니다. Python 패키지, 임시 파일, 결과 저장 공간도 필요합니다. Mac은 35GiB 이상, GPU용 패키지가 큰 Linux는 50GiB 이상 여유를 권장합니다. 중복 파일 공유가 불가능한 드라이브에서는 9GiB 정도를 더 확보하세요.
 
+### 자동 설치와 실행
+
+Windows에서는 **[setup.cmd](setup.cmd)** 를 실행한 뒤 **[start.cmd](start.cmd)** 로 시작하세요. WSL 설치나 Conda 수동 활성화가 필요 없습니다. 다른 운영체제에서는 같은 기능을 다음 명령으로 실행합니다.
+
+~~~sh
+npm run setup:auto
+npm run start:auto
+~~~
+
+- **Python 선택** — Conda가 있으면 전용 환경 `image-editor`를 찾거나 conda-forge에서 Python 3.12로 만듭니다. 같은 이름의 기존 환경도 사용하므로 이 프로젝트 전용으로 유지하세요. Conda가 없으면 프로젝트의 `.venv`를 사용합니다. 두 방식 모두 uv가 `uv.lock`에 고정된 패키지를 설치합니다. 설치 전에 환경 변수 `ATELIER_ENV`를 `conda` 또는 `uv`로 지정해 강제할 수 있습니다.
+- **GPU 선택** — Apple Silicon은 Metal, x64 Windows와 Linux는 `nvidia-smi`에서 GPU와 CUDA 13 이상을 확인하면 CUDA를 선택합니다. 지원 기기를 찾지 못하면 모델을 받지 않고 개발 모드로 설치합니다. 실제 GPU 계산 검사에서 오류가 나면 설치가 중단됩니다. 드라이버와 여유 메모리를 확인하세요.
+- **그래픽 메모리** — NVIDIA GPU의 메모리가 24GiB 이하이면 대시보드 초기 크기와 단일 참조 처리 크기를 512px로 설정하고 GPU 캐시를 512MiB로 제한합니다. 화면에서 출력 해상도를 변경할 수 있으며 API 출력의 기본값은 기존 1024×1024입니다. 여러 GPU가 있는 경우 설치 시 첫 번째 GPU를 기준으로 합니다. 메모리가 작은 기기에서 모델 실행을 보장하지는 않습니다.
+- **저장 위치** — 선택한 Python 경로와 실행 모드는 `.runtime/`에 운영체제별로 기록합니다. 모델은 이 저장소의 `models/`에 저장하며 같은 파일은 가능한 경우 공유합니다. 환경을 옮겼다면 설치를 다시 실행하세요.
+
+GPU만 먼저 검사하려면 `npm run setup:auto -- --skip-models`를 실행합니다. GPU 검사가 성공하면 `npm run models:all`로 모델을 받으세요. 실제 서버가 실행 중일 때 `npm run check:images`를 실행하면 Turbo로 512×512 머그잔을 생성하고 빨간색으로 편집합니다. 두 작업은 대시보드에 남고 PNG와 기록은 `data/validation/<작업 ID>/`에 저장됩니다.
+
+#### Windows 실측
+
+Windows x64, RTX 3090 24GiB, CUDA 드라이버 지원 버전 13.4, Conda Python 3.12.16에서 자동 설치와 모델 파일 55개 검증을 완료했습니다. Turbo Q8, FP16, 8단계, 시드 101, 512×512 조건에서 로컬 API로 확인한 한 쌍의 결과입니다.
+
+| 작업 | 엔진 처리 시간 | MLX가 기록한 최대 메모리 |
+| --- | ---: | ---: |
+| 노란 머그잔 생성 | 12.7초 | 18.1GiB |
+| 512px 참조로 빨간 머그잔 편집 | 4.6초 | 19.1GiB |
+
+처리 시간은 대기, Python 시작, 모델 준비 시간을 제외합니다. 최초 실행에는 CUDA 준비로 더 오래 걸릴 수 있습니다. 컵과 손잡이의 위치가 유지됐고 벽과 타일의 질감은 일부 바뀌었습니다. 단일 참조를 1024px로 처리한 초기 시도는 메모리 사용량이 24GiB에 근접해 중단했습니다. 일반판과 Omni는 파일만 검증했습니다.
+
 ### Apple Silicon Mac
 
 Finder에서 [설치.command](설치.command)를 한 번 실행하고, 다음부터 [시작.command](시작.command)를 열면 됩니다. [종료.command](종료.command)로 종료할 수 있습니다. 터미널에서는 아래 두 명령을 사용하세요.
@@ -75,7 +102,7 @@ npm start
 
 설치 프로그램이 Python 환경과 화면을 준비하고 GPU 계산을 확인한 뒤 Turbo, 일반판, Omni 및 문장 보완용 Heretic 파일을 받습니다. 첫 설치에는 인터넷이 필요합니다. 모델을 모두 받은 뒤에는 오프라인으로 사용할 수 있습니다. 처음 작업할 때 선택한 모델을 메모리에 올립니다.
 
-### Windows에서 NVIDIA GPU로 실행하기 · 실험 단계
+### Linux x64와 선택 사항인 WSL 2
 
 WSL 2는 Windows 안에서 Linux를 실행하는 기능입니다. **Windows용 설치 폴더와 Linux용 설치 폴더를 구분하세요.** 가상 환경과 실행 파일을 서로 복사하지 마세요.
 
@@ -92,7 +119,7 @@ npm run models:all
 npm start
 ```
 
-이 구성은 [고정한 MFLUX 버전](https://github.com/mflux-community/mflux/blob/6fd387f1b8a847936aabcad472698ebef708797f/pyproject.toml)의 [MLX CUDA 13](https://ml-explore.github.io/mlx/build/html/install.html) 패키지를 사용합니다. 실제 NVIDIA GPU에서 전체 생성·편집은 검증 전입니다. GPU 사전 검사는 작은 계산만 수행합니다. 전체 모델이 그래픽 메모리에 들어가는지는 별도로 확인해야 합니다. [기존 성능 기록](docs/검증.md)은 M1 Max 64GB 기준입니다.
+이 구성은 [고정한 MFLUX 버전](https://github.com/mflux-community/mflux/blob/6fd387f1b8a847936aabcad472698ebef708797f/pyproject.toml)의 [MLX CUDA 13](https://ml-explore.github.io/mlx/build/html/install.html) 패키지를 사용합니다. Linux에서 전체 생성·편집은 검증 전입니다. GPU 사전 검사는 작은 행렬과 이미지 필터 계산만 수행합니다. 전체 모델이 그래픽 메모리에 들어가는지는 별도로 확인해야 합니다. [기존 성능 기록](docs/검증.md)은 M1 Max 64GB 기준입니다.
 
 ## 3. 이미지 만들기와 편집
 
@@ -141,7 +168,7 @@ npm start
 | --- | --- |
 | `dashboard/`, `server/`, `worker/` | 화면, 로컬 API와 작업 대기열, Python 이미지 처리 |
 | `models/` | 내려받은 모델과 약관, 검증 기록 |
-| `.venv/`, `.cache/`, `node_modules/`, `dist/` | 설치 환경과 빌드 결과 |
+| `.runtime/`, `.venv/`, `.cache/`, `node_modules/`, `dist/` | 설치 환경과 빌드 결과 |
 | `data/`, `data-dev/` | 실제 작업과 개발용 작업의 별도 저장소. 입력, 결과, 문장, 토큰 지문과 로그 포함 |
 | `output/` | 명령줄 클라이언트로 내려받은 결과 |
 | [dashboard/examples](dashboard/examples/) | 대시보드에 표시하는 공개 예시 6개 |

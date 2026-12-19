@@ -1,6 +1,6 @@
 """Single local GPU. One JSON command per line on stdin, events on the original stdout."""
 
-import fcntl
+import atexit
 import gc
 import hashlib
 import json
@@ -12,9 +12,18 @@ import time
 import traceback
 from pathlib import Path
 
+from filelock import FileLock, Timeout
+
 ROOT = Path(__file__).resolve().parents[1]
 MODELS = ROOT / "models"
 CACHE = ROOT / ".cache"
+if sys.platform == "win32":
+    # cuDNN loads optional engines by DLL name after the first convolution.
+    # Use the selected interpreter's packages even without conda activate.
+    nvidia = Path(sys.prefix) / "Lib/site-packages/nvidia"
+    bins = [nvidia / "cudnn/bin", nvidia / "cu13/bin/x86_64"]
+    dll_handles = [os.add_dll_directory(str(path)) for path in bins if path.is_dir()]
+    os.environ["PATH"] = os.pathsep.join([*(str(path) for path in bins), os.environ["PATH"]])
 os.environ.update(
     HF_HOME=str(CACHE / "hf"),
     XDG_CACHE_HOME=str(CACHE),
@@ -71,6 +80,9 @@ if not mx.is_available(mx.gpu):
         "MLX GPU를 찾지 못했습니다. 드라이버를 확인하거나 npm run dev를 사용하세요."
     )
 mx.set_default_device(mx.gpu)
+if sys.platform == "win32":
+    # Release CUDA streams before Windows unloads the MLX runtime.
+    atexit.register(mx.clear_streams)
 
 from mflux.models.common.config import ModelConfig
 from mflux.models.common.lora.layer.linear_lora_layer import LoRALinear
@@ -80,7 +92,9 @@ from rewriter import EnhancementError, Rewriter
 
 LOCK = json.loads((ROOT / "models.lock.json").read_text())
 ADAPTER = "loras/omni-v0.1"
-mx.set_cache_limit(2 * 1024**3)
+vram = mx.device_info(mx.gpu).get("total_memory", 0) if sys.platform != "darwin" else 0
+compact = 0 < vram <= 24 * 1024**3
+mx.set_cache_limit((512 if compact else 2048) * 1024**2)
 
 
 class Progress:
@@ -167,7 +181,9 @@ class Engine:
         model = self.model
         steps, cfg = (8, 1.0) if turbo else (35, 5.0)
         paths = req.get("reference_paths", [])
-        ref_size = req.get("reference_size", 1024 if len(paths) <= 1 else 512)
+        ref_size = req.get("reference_size", 512 if compact or len(paths) > 1 else 1024)
+        if compact and paths:
+            mx.clear_cache()
         emit("ready", load_s=load_s, lora_layers=self.layers)
         prompt = req["prompt"]
         details = {}
@@ -291,18 +307,24 @@ if __name__ == "__main__":
         x = mx.ones((32, 32), dtype=mx.float16)
         if (x @ x)[0, 0].item() != 32:
             raise RuntimeError("MLX GPU 계산을 확인할 수 없습니다.")
+        pixels = mx.ones((1, 16, 16, 8), dtype=mx.float16)
+        kernel = mx.ones((8, 3, 3, 8), dtype=mx.float16)
+        if mx.conv2d(pixels, kernel)[0, 0, 0, 0].item() != 72:
+            raise RuntimeError("GPU 이미지 계산을 확인할 수 없습니다.")
         emit("gpu_ok", backend="metal" if sys.platform == "darwin" else "cuda")
         sys.exit(0)
     (ROOT / "data").mkdir(exist_ok=True)
-    lease = (ROOT / "data" / "gpu.lock").open("a")
+    lease = FileLock(ROOT / "data" / "gpu.lock", timeout=0)
     engine = Engine()
     for line in sys.stdin:
         try:
-            fcntl.flock(lease, fcntl.LOCK_EX | fcntl.LOCK_NB)
-            engine.run(json.loads(line))
-        except BlockingIOError:
+            if not lease.is_locked:
+                lease.acquire()
+        except Timeout:
             emit("error", reason="gpu_busy", loading=False)
             break
+        try:
+            engine.run(json.loads(line))
         except Exception as exc:
             traceback.print_exc(file=sys.stderr)
             emit("error", reason=str(exc)[:512], loading=engine.model is None)

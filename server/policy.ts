@@ -1,7 +1,7 @@
 import { lstatSync, readFileSync, statfsSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { randomInt } from 'node:crypto';
-import { backend, pythonPath } from '../scripts/platform.js';
+import { backend, pythonPath, runtime } from '../scripts/platform.js';
 import {
   root,
   data,
@@ -54,6 +54,7 @@ export function loadCatalog(folder: string) {
   };
 }
 const catalog = loadCatalog(root);
+export const singleReference = !development && runtime(root)?.singleReference === 512 ? 512 : 1024;
 const { lock, rewriteLock } = catalog;
 export const profiles = Object.keys(groups) as Profile[];
 export const runtimeErrors: Partial<Record<Profile, string>> = {};
@@ -216,7 +217,7 @@ export function capabilities() {
     offline: true,
     queue_concurrency: 1,
     upload_types: ['image/png', 'image/jpeg', 'image/webp'],
-    reference_size: { single: 1024, multiple: 512 },
+    reference_size: { single: singleReference, multiple: 512 },
     reference_note:
       '최대 10장까지 입력합니다. 4장과 10장 합성 시험에서는 일부 소재가 누락됐습니다. 정확한 구성이 필요하면 두 장씩 편집하고 결과를 확인하세요.',
   };

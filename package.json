@@ -8,6 +8,9 @@
   },
   "scripts": {
     "setup": "node scripts/manage.mjs setup",
+    "setup:auto": "node scripts/manage.mjs setup --auto",
+    "start:auto": "node scripts/manage.mjs start",
+    "check:images": "node scripts/check-images.mjs",
     "setup:engine": "node scripts/manage.mjs setup --engine",
     "dev": "npm run build && node dist/server/main.js --dev",
     "build": "tsc -p tsconfig.json",

@@ -1,6 +1,6 @@
 """GPU integration probe. Exercise Qwen's actual next-token head and adapter rollback."""
 
-import fcntl
+from filelock import FileLock
 import json
 from pathlib import Path
 import sys
@@ -16,8 +16,7 @@ from rewriter import _Projection, _bindings, _weights, scoped
 def main():
     dest = ROOT / "data/validation/heretic"
     dest.mkdir(parents=True, exist_ok=True)
-    with (ROOT / "data/gpu.lock").open("a") as lease:
-        fcntl.flock(lease, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    with FileLock(ROOT / "data/gpu.lock", timeout=0):
         engine = Engine()
         engine.load("omni")
         model = engine.model

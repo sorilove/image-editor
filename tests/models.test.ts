@@ -8,14 +8,25 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { promisify } from 'node:util';
-import { backend, pythonPath, workerEnv } from '../scripts/platform.js';
+import { backend, chooseEngine, pythonPath, referenceBudget, runtimeFile, workerEnv } from '../scripts/platform.js';
 import { loadCatalog } from '../server/policy.js';
 import { root, hash } from '../server/store.js';
 
 test('Python and GPU selection across platforms', () => {
   assert.equal(pythonPath('root', 'win32'), join('root', '.venv', 'Scripts', 'python.exe'));
   assert.equal(pythonPath('root', 'linux'), join('root', '.venv', 'bin', 'python'));
-  assert.equal(backend('win32', 'x64'), null);
+  assert.equal(backend('win32', 'x64'), 'cuda');
+  assert.equal(backend('win32', 'arm64'), null);
+  const gpu = 'GPU 0: NVIDIA GeForce RTX 3090';
+  assert.equal(chooseEngine('cuda', gpu, 'CUDA UMD Version: 13.4'), true);
+  assert.equal(chooseEngine('cuda', gpu, 'CUDA Version: 13.0'), true);
+  assert.equal(chooseEngine('cuda', gpu, 'CUDA Version: 12.9'), false);
+  assert.equal(chooseEngine('cuda', 'No devices were found', 'CUDA Version: 13.0'), false);
+  assert.equal(chooseEngine(null, gpu, 'CUDA Version: 13.0'), false);
+  assert.equal(chooseEngine('metal', '', ''), true);
+  assert.equal(referenceBudget('24576\r\n'), 512);
+  assert.equal(referenceBudget('32768'), 1024);
+  assert.equal(referenceBudget(''), 1024);
   assert.equal(backend('darwin', 'x64'), null);
   assert.equal(backend('darwin', 'arm64'), 'metal');
   assert.equal(backend('linux', 'x64'), 'cuda');
@@ -104,4 +115,14 @@ test('download, resume, sharing, offline verification and scoped repairs without
   await run('--rewriters');
   assert.equal(catalog.enhancer('heretic'), null);
   assert.equal(requests.length, 7);
+});
+
+test('selected Conda interpreter is scoped to this project and OS', (t) => {
+  const dir = mkdtempSync(join(tmpdir(), 'atelier '));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  mkdirSync(join(dir, '.runtime'));
+  const python = join(dir, 'image-editor', 'python.exe');
+  writeFileSync(runtimeFile(dir, 'win32'), JSON.stringify({ python, engine: true }));
+  assert.equal(pythonPath(dir, 'win32'), python);
+  assert.equal(pythonPath(dir, 'linux'), join(dir, '.venv', 'bin', 'python'));
 });

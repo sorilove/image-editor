@@ -56,6 +56,7 @@ const dialog = $<HTMLDialogElement>('dialog'),
 const modelName = { turbo: 'Turbo', base: '일반판', omni: 'Omni v0.1' };
 const enhancerName = { builtin: '기본', heretic: 'Heretic' };
 let override: Enhancer | undefined;
+let singleReference = 1024;
 let applied: { job: Job; value: string } | undefined;
 function selectedEnhancer(): Enhancer {
   const current = profiles.find((p) => p.profile === profile());
@@ -184,7 +185,7 @@ function dimensions() {
           (!editing ||
             (m.refs === references.length &&
               m.mask === !!mask &&
-              m.ref_size === (references.length === 1 ? 1024 : 512) &&
+              m.ref_size === (references.length === 1 ? singleReference : 512) &&
               input('strength').value === '100')),
       )
       .map((x) => x.seconds)
@@ -826,11 +827,12 @@ async function refresh(init = false) {
   const [list, health, cap] = await Promise.all([
     api<{ jobs: Job[]; pending: string[] }>('jobs?limit=100'),
     api<{ ready: boolean; simulated: boolean; loaded: Profile | null }>('health'),
-    api<{ profiles: Capability[] }>('capabilities'),
+    api<{ profiles: Capability[]; reference_size: { single: number } }>('capabilities'),
   ]);
   const changed = jobs.map((j) => j.id + j.state).join() !== list.jobs.map((j) => j.id + j.state).join();
   jobs = list.jobs;
   profiles = cap.profiles;
+  singleReference = cap.reference_size.single;
   simulated = health.simulated;
   set('jobsCount', String(list.pending.length));
   set('health', simulated ? '개발 모드' : health.ready ? '로컬 연결됨' : '모델 확인 필요');
@@ -842,6 +844,7 @@ async function refresh(init = false) {
       : '작업 시 모델을 불러옵니다.';
   const first = jobs.find((j) => j.outputs.length);
   if (init) {
+    if (singleReference === 512) select('res').value = '512';
     samples = await api<Job[]>('examples');
     example = !first;
     const j = first || samples[0];
