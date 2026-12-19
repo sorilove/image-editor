@@ -1,0 +1,38 @@
+{
+  "name": "spring",
+  "wall_s": 99.969,
+  "req": {
+    "profile": "turbo",
+    "prompt": "정면에서 본 따스한 크림색 꽃집, 진한 초록색 차양. 가게 입구 위에 커다란 한글 간판 “봄날”이 정확히 적혀 있다. 글자는 봄날 두 글자뿐. 양옆에는 분홍 튤립 화분, 늦은 오후 햇빛, 정교한 필름 사진.",
+    "mode": "generate",
+    "width": 1024,
+    "height": 1024,
+    "seed": 42
+  },
+  "refs": [],
+  "mask": false,
+  "event": "done",
+  "applied_prompt": "정면에서 본 따스한 크림색 꽃집, 진한 초록색 차양. 가게 입구 위에 커다란 한글 간판 “봄날”이 정확히 적혀 있다. 글자는 봄날 두 글자뿐. 양옆에는 분홍 튤립 화분, 늦은 오후 햇빛, 정교한 필름 사진.",
+  "outputs": [
+    {
+      "seed": 42,
+      "seconds": 99.952,
+      "alpha_min": 237,
+      "alpha_max": 255,
+      "clear_pixels": 0,
+      "warning": null
+    }
+  ],
+  "steps": 8,
+  "cfg": 1.0,
+  "negative_prompt": null,
+  "load_s": 0,
+  "seconds": 99.961,
+  "peak_bytes": 23690549176,
+  "compute_precision": "float16",
+  "swap_before_mb": 103.56,
+  "swap_after_mb": 103.56,
+  "reference_size": null,
+  "lora_layers": 0,
+  "lora_scale": null
+}

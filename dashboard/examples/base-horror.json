@@ -1,0 +1,39 @@
+{
+  "name": "base-horror",
+  "wall_s": 248.734,
+  "req": {
+    "profile": "base",
+    "prompt": "A spooky but elegant gothic illustration, an abandoned house in a misty pine forest with one glowing orange window and a large white full moon, black ravens, indigo and silver woodcut. No text.",
+    "mode": "generate",
+    "width": 512,
+    "height": 512,
+    "seed": 42,
+    "reference_size": 512
+  },
+  "refs": [],
+  "mask": false,
+  "event": "done",
+  "applied_prompt": "A spooky but elegant gothic illustration, an abandoned house in a misty pine forest with one glowing orange window and a large white full moon, black ravens, indigo and silver woodcut. No text.",
+  "outputs": [
+    {
+      "seed": 42,
+      "seconds": 248.714,
+      "alpha_min": 246,
+      "alpha_max": 255,
+      "clear_pixels": 0,
+      "warning": null
+    }
+  ],
+  "steps": 35,
+  "cfg": 5.0,
+  "negative_prompt": " ",
+  "load_s": 0,
+  "seconds": 248.725,
+  "peak_bytes": 22202700542,
+  "compute_precision": "float16",
+  "swap_before_mb": 103.56,
+  "swap_after_mb": 103.56,
+  "reference_size": null,
+  "lora_layers": 0,
+  "lora_scale": null
+}

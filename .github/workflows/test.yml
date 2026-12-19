@@ -1,0 +1,32 @@
+name: Development setup
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest, ubuntu-24.04]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: '0.11.17'
+          enable-cache: false
+      - run: npm run setup
+      - run: npm test
+      - run: npm run spec
+      - run: git diff --exit-code -- docs/openapi.json package-lock.json uv.lock
+      - if: runner.os == 'Linux'
+        run: uv sync --frozen --dry-run --python 3.12 --extra engine

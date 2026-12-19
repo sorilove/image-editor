@@ -1,0 +1,39 @@
+{
+  "name": "alpha",
+  "wall_s": 102.342,
+  "req": {
+    "profile": "turbo",
+    "prompt": "A single glossy ripe mandarin orange with two emerald green leaves and a short stem. A charming detailed 3D clay icon, centered, fully visible with generous empty space. Isolated cutout, no ground plane, no shadow.",
+    "mode": "generate",
+    "width": 1024,
+    "height": 1024,
+    "seed": 42,
+    "transparent": true
+  },
+  "refs": [],
+  "mask": false,
+  "event": "done",
+  "applied_prompt": "This is an RGBA image with transparency. A single glossy ripe mandarin orange with two emerald green leaves and a short stem. A charming detailed 3D clay icon, centered, fully visible with generous empty space. Isolated cutout, no ground plane, no shadow. The image has alpha channel and the background is transparent.",
+  "outputs": [
+    {
+      "seed": 42,
+      "seconds": 99.241,
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "clear_pixels": 759002,
+      "warning": null
+    }
+  ],
+  "steps": 8,
+  "cfg": 1.0,
+  "negative_prompt": null,
+  "load_s": 0.794,
+  "seconds": 99.252,
+  "peak_bytes": 23560752057,
+  "compute_precision": "float16",
+  "swap_before_mb": 103.56,
+  "swap_after_mb": 103.56,
+  "reference_size": null,
+  "lora_layers": 0,
+  "lora_scale": null
+}

@@ -1,0 +1,55 @@
+# Local jobs, uploads, access tokens and generated results
+/data/
+/data-dev/
+/output/
+*.sqlite*
+*.db
+*.db-*
+*.pid
+*.log
+.env*
+!.env.example
+*.key
+*.pem
+*.p12
+*.pfx
+.netrc
+_netrc
+
+# Model files and incomplete downloads. Keep the two *.lock.json inventories.
+/models/
+*.safetensors
+*.gguf
+*.ckpt
+*.pth
+*.pt
+*.bin
+*.onnx
+*.part
+*_checkpoint.zip
+
+# Local environments, dependencies, build and test output
+.cache/
+.venv/
+.runtime/
+node_modules/
+dist/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.ruff_cache/
+.pytest_cache/
+.mypy_cache/
+.playwright-cli/
+playwright-report/
+test-results/
+coverage/
+*.tsbuildinfo
+
+# OS and editor files
+.DS_Store
+Thumbs.db
+Desktop.ini
+.idea/
+.vscode/
+*.swp

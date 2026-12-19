@@ -1,0 +1,24 @@
+{
+  "rewriters/qwen3vl-heretic": {
+    "repo": "nynxz/Qwen3-VL-8B",
+    "revision": "5bc78c6484b3a2be79c794501d879bceb9005ac7",
+    "files": [
+      {
+        "path": "loras/qwen3vl-8b-heretic_lora_rank1_fp32.safetensors",
+        "size": 2933192,
+        "sha256": "f050db7b31e8dd96cb5c26621d85a98a92916f3f37a5d8c5435bbc8662dc03a0"
+      },
+      {
+        "path": "README.md",
+        "size": 3205,
+        "sha256": "d401a03c1c1311fd45f9ed2e2e0e8540d74b2b28823bd575a2dcb2c075a175d4"
+      },
+      {
+        "path": "LICENSE",
+        "url": "https://www.apache.org/licenses/LICENSE-2.0.txt",
+        "size": 11358,
+        "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+      }
+    ]
+  }
+}

@@ -1,0 +1,292 @@
+{
+  "turbo-q8": {
+    "repo": "mflux-community/qwen-image-2-1-turbo-mflux-q8",
+    "revision": "1995ec1590115ef6d27c9e8b3930afa6412a5fb2",
+    "files": [
+      {
+        "path": "manifest.json",
+        "size": 78,
+        "sha256": "a03a00e1a9d8b6edf7c533d1a9ef479b51f1866413103ed214eb1d66317631b7"
+      },
+      {
+        "path": "model_index.json",
+        "size": 578,
+        "sha256": "97e2febeb19d93cb41fa44807cde8bd42757950b5dffeacdb0331fb2d390cf20"
+      },
+      {
+        "path": "processor/chat_template.jinja",
+        "size": 5292,
+        "sha256": "3636d0f0bd6bef02654cdffdc447b79cb2cef8ab02cc75267345946291a489e4"
+      },
+      {
+        "path": "processor/preprocessor_config.json",
+        "size": 478,
+        "sha256": "f64372eb108d4db5fae4ae87c48ecc16a40410771a1e9e1e1acf2ed91c106383"
+      },
+      {
+        "path": "processor/tokenizer.json",
+        "size": 11422650,
+        "sha256": "be75606093db2094d7cd20f3c2f385c212750648bd6ea4fb2bf507a6a4c55506"
+      },
+      {
+        "path": "processor/tokenizer_config.json",
+        "size": 733,
+        "sha256": "15d9c5ecb9cfd3c63e5be36629d00b7e21f32ce7c54037fc7fdb02033bca1d13"
+      },
+      {
+        "path": "scheduler/scheduler_config.json",
+        "size": 486,
+        "sha256": "16c948c71f9152a34cce6e3a2f309e97ad2dca32beecbe5e2fd3a7925b7eb4bb"
+      },
+      {
+        "path": "text_encoder/0.safetensors",
+        "size": 2140925053,
+        "sha256": "fe55936ee19ac36937675468d71aaf768d92794e20a0dbb52badb0e5d7528bfd"
+      },
+      {
+        "path": "text_encoder/1.safetensors",
+        "size": 2103643466,
+        "sha256": "f2ae6032ee933f10fbdbe4ed739aa1e3971af977563ba3f87e0674d9ad3d5bc7"
+      },
+      {
+        "path": "text_encoder/2.safetensors",
+        "size": 2103643635,
+        "sha256": "db1ca07254a0af1c82f3131f802f949bae2577cfeac3cf97f873805963331ff4"
+      },
+      {
+        "path": "text_encoder/3.safetensors",
+        "size": 2143616610,
+        "sha256": "f10c2c545b6bd0b3616b7b3247084dfc616936db2688c05bc56e1001f7164bc6"
+      },
+      {
+        "path": "text_encoder/4.safetensors",
+        "size": 951295054,
+        "sha256": "8df86610fef60d2a6741db2dfd141b9f4bc32174175f7788981d1ad345b97dec"
+      },
+      {
+        "path": "text_encoder/config.json",
+        "size": 1541,
+        "sha256": "b45aff957d1f5c51c541950ab9ef59fa733ce39fdc2d8ec3d7353e5691afedab"
+      },
+      {
+        "path": "text_encoder/model.safetensors.index.json",
+        "size": 95963,
+        "sha256": "c2fea0e128a587bc1382c5a3239b4e7f9133562864077fb3dfa496c17ef27b0c"
+      },
+      {
+        "path": "transformer/0.safetensors",
+        "size": 2131022045,
+        "sha256": "7f1ce207383e5c892a83ebddf785d2c62ea8b818e58c81522091662a90986935"
+      },
+      {
+        "path": "transformer/1.safetensors",
+        "size": 2139124213,
+        "sha256": "30b3137bbc989eabf07b779c1f6043c2f9851a11e9cc72b62f40cddd9b50ac93"
+      },
+      {
+        "path": "transformer/2.safetensors",
+        "size": 2139124255,
+        "sha256": "602d0d9e538e5ddf27d645cfb31b55596319bb1331f3b8850b3aa8a103972020"
+      },
+      {
+        "path": "transformer/3.safetensors",
+        "size": 1246003507,
+        "sha256": "4308a87b1634627263eb98e7d1b44c3806fa2f80a480acae7917e9a90e8f7409"
+      },
+      {
+        "path": "transformer/config.json",
+        "size": 369,
+        "sha256": "da2c2a64d6c1c7655813284363e88e9376808cf7e9bebb115d9121758cc07e07"
+      },
+      {
+        "path": "transformer/model.safetensors.index.json",
+        "size": 48913,
+        "sha256": "df9044b1b4f13d8f60d6f636f09abd36e28e396bcc5ed23ca2c0808c7f7e2674"
+      },
+      {
+        "path": "vae/0.safetensors",
+        "size": 675508216,
+        "sha256": "0f6dc968efe42e45343fb8d7950832f90e9270ed36ee77ba2d0b8f9df65fe3c1"
+      },
+      {
+        "path": "vae/config.json",
+        "size": 2171,
+        "sha256": "c6ca6522d7793032d99b9e40be14823d8c96fb61f1957e04f7bec89737be661c"
+      },
+      {
+        "path": "vae/model.safetensors.index.json",
+        "size": 15902,
+        "sha256": "296e37704a971b8bd7e31da3d767e89537394000daa8d9a43394817eb5b6af3f"
+      }
+    ]
+  },
+  "base-q8": {
+    "repo": "mflux-community/qwen-image-2-1-mflux-q8",
+    "revision": "f5c8cc79a6741026a6057546012fba3b0a4b5b25",
+    "files": [
+      {
+        "path": "manifest.json",
+        "size": 78,
+        "sha256": "160879ad9ae3858558e8e475bb6d5047f6a9780d42aa1165abae6affcb283f13"
+      },
+      {
+        "path": "model_index.json",
+        "size": 447,
+        "sha256": "cf1ecd104ea090855d60d8cec0895c1e9d6ee41b2f87e231b678beecd1cf7809"
+      },
+      {
+        "path": "processor/chat_template.jinja",
+        "size": 5292,
+        "sha256": "3636d0f0bd6bef02654cdffdc447b79cb2cef8ab02cc75267345946291a489e4"
+      },
+      {
+        "path": "processor/preprocessor_config.json",
+        "size": 507,
+        "sha256": "29cb956472acf03f6ba6846ddcd8686d82c2a36f11cdfcda17845f95bdbd9a79"
+      },
+      {
+        "path": "processor/tokenizer.json",
+        "size": 11422650,
+        "sha256": "be75606093db2094d7cd20f3c2f385c212750648bd6ea4fb2bf507a6a4c55506"
+      },
+      {
+        "path": "processor/tokenizer_config.json",
+        "size": 733,
+        "sha256": "15d9c5ecb9cfd3c63e5be36629d00b7e21f32ce7c54037fc7fdb02033bca1d13"
+      },
+      {
+        "path": "scheduler/scheduler_config.json",
+        "size": 485,
+        "sha256": "5895f3a167c14a967fe9ac70c64924ae5acc79799e0679fd12907e594a713cd1"
+      },
+      {
+        "path": "text_encoder/0.safetensors",
+        "size": 2140925053,
+        "sha256": "fe55936ee19ac36937675468d71aaf768d92794e20a0dbb52badb0e5d7528bfd"
+      },
+      {
+        "path": "text_encoder/1.safetensors",
+        "size": 2103643466,
+        "sha256": "f2ae6032ee933f10fbdbe4ed739aa1e3971af977563ba3f87e0674d9ad3d5bc7"
+      },
+      {
+        "path": "text_encoder/2.safetensors",
+        "size": 2103643635,
+        "sha256": "db1ca07254a0af1c82f3131f802f949bae2577cfeac3cf97f873805963331ff4"
+      },
+      {
+        "path": "text_encoder/3.safetensors",
+        "size": 2143616610,
+        "sha256": "f10c2c545b6bd0b3616b7b3247084dfc616936db2688c05bc56e1001f7164bc6"
+      },
+      {
+        "path": "text_encoder/4.safetensors",
+        "size": 951295054,
+        "sha256": "8df86610fef60d2a6741db2dfd141b9f4bc32174175f7788981d1ad345b97dec"
+      },
+      {
+        "path": "text_encoder/config.json",
+        "size": 1516,
+        "sha256": "369fe497e51469d3fe4e1c71c45fe98ec6853ea0885176f41cf4a224d113b44a"
+      },
+      {
+        "path": "text_encoder/model.safetensors.index.json",
+        "size": 95963,
+        "sha256": "c2fea0e128a587bc1382c5a3239b4e7f9133562864077fb3dfa496c17ef27b0c"
+      },
+      {
+        "path": "transformer/0.safetensors",
+        "size": 2131022045,
+        "sha256": "695446d4ab6bff4ee9a0385cf05535e70bfeb2f6bdf0493bfdcc00d1a23c5c5b"
+      },
+      {
+        "path": "transformer/1.safetensors",
+        "size": 2139124213,
+        "sha256": "5b20c9806b3a026bb1baff25f114f0698b7d19e3dee51c40e25430c2c722a2c0"
+      },
+      {
+        "path": "transformer/2.safetensors",
+        "size": 2139124255,
+        "sha256": "18c54d50763074384e814fcc08f18a42d39a2cbd4bbaad8f96945c23f249ddae"
+      },
+      {
+        "path": "transformer/3.safetensors",
+        "size": 1246003507,
+        "sha256": "108619825eea712a8e83113e2351d621a5f3800583a49ccbc148dbf1ac466a51"
+      },
+      {
+        "path": "transformer/config.json",
+        "size": 369,
+        "sha256": "807dc9508f46716e94e96815186b7a1977a6023f382998a86b6eae96f88fa22f"
+      },
+      {
+        "path": "transformer/model.safetensors.index.json",
+        "size": 48913,
+        "sha256": "df9044b1b4f13d8f60d6f636f09abd36e28e396bcc5ed23ca2c0808c7f7e2674"
+      },
+      {
+        "path": "vae/0.safetensors",
+        "size": 1350988935,
+        "sha256": "646fe63e8bd3ace6a899a2bb3574dcafb4cdd31234c417b20bfe4a2bfc206d97"
+      },
+      {
+        "path": "vae/config.json",
+        "size": 2078,
+        "sha256": "fa1ef934cc3bc905c8db73980f161639a0cac48cee4b09ee428d7d52b14412fd"
+      },
+      {
+        "path": "vae/model.safetensors.index.json",
+        "size": 15902,
+        "sha256": "296e37704a971b8bd7e31da3d767e89537394000daa8d9a43394817eb5b6af3f"
+      }
+    ]
+  },
+  "loras/omni-v0.1": {
+    "repo": "chatrlabs/Qwen-Image-2.1-Uncensored-Omni-LoRA-v0.1",
+    "revision": "63a5339deed64c829baef5600c8c199c64d18a58",
+    "files": [
+      {
+        "path": "LICENSE",
+        "size": 7831,
+        "sha256": "8dc973f024ff95966bea25866efa443fd16776dcb1001e681e3d467ea572b28d"
+      },
+      {
+        "path": "Notice",
+        "size": 640,
+        "sha256": "8336807cfb0571d33451a5024f00b59a342d67d3a33f8aeafd971cb932e7982f"
+      },
+      {
+        "path": "SHA256SUMS",
+        "size": 792,
+        "sha256": "afbcc1dc9b68ac991361b1e167d468e8fcd4439592abd010b1730edc5d97e860"
+      },
+      {
+        "path": "chatrlabs-omni-lora-v0.1-bf16.safetensors",
+        "size": 671151136,
+        "sha256": "5991a9845bc5251240febf944f653505a00966515b77073f2c639c4dfcba672a"
+      }
+    ]
+  },
+  "licenses/turbo": {
+    "repo": "Qwen/Qwen-Image-2.1-Turbo",
+    "revision": "fc13ba1986fcb905854dc8de2f52eee395f49b5b",
+    "files": [
+      {
+        "path": "LICENSE",
+        "size": 7831,
+        "sha256": "8dc973f024ff95966bea25866efa443fd16776dcb1001e681e3d467ea572b28d"
+      }
+    ]
+  },
+  "licenses/base": {
+    "repo": "Qwen/Qwen-Image-2.1",
+    "revision": "d26bb61231c349cf6b7896fa83353113880e1ba3",
+    "files": [
+      {
+        "path": "LICENSE",
+        "size": 7831,
+        "sha256": "8dc973f024ff95966bea25866efa443fd16776dcb1001e681e3d467ea572b28d"
+      }
+    ]
+  }
+}

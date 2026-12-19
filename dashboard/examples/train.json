@@ -1,0 +1,38 @@
+{
+  "name": "train",
+  "wall_s": 100.111,
+  "req": {
+    "profile": "turbo",
+    "prompt": "A tiny scarlet electric tram on a coastal railway bridge above a brilliant turquoise ocean, a mass of enormous sunlit billowing peach and cream cumulus clouds towers above a lighthouse on the headland. Summer, graphic shapes, atmospheric hand-painted animation background, nostalgic Japanese travel illustration, full bleed, no text.",
+    "mode": "generate",
+    "width": 1024,
+    "height": 1024,
+    "seed": 42
+  },
+  "refs": [],
+  "mask": false,
+  "event": "done",
+  "applied_prompt": "A tiny scarlet electric tram on a coastal railway bridge above a brilliant turquoise ocean, a mass of enormous sunlit billowing peach and cream cumulus clouds towers above a lighthouse on the headland. Summer, graphic shapes, atmospheric hand-painted animation background, nostalgic Japanese travel illustration, full bleed, no text.",
+  "outputs": [
+    {
+      "seed": 42,
+      "seconds": 100.094,
+      "alpha_min": 224,
+      "alpha_max": 255,
+      "clear_pixels": 0,
+      "warning": null
+    }
+  ],
+  "steps": 8,
+  "cfg": 1.0,
+  "negative_prompt": null,
+  "load_s": 0,
+  "seconds": 100.103,
+  "peak_bytes": 23691188116,
+  "compute_precision": "float16",
+  "swap_before_mb": 103.56,
+  "swap_after_mb": 103.56,
+  "reference_size": null,
+  "lora_layers": 0,
+  "lora_scale": null
+}

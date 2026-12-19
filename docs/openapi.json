@@ -1,0 +1,1161 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Atelier Local API",
+    "version": "0.1.0",
+    "description": "이 컴퓨터의 Qwen Image 2.1 작업 대기열. 비상업적 연구·평가용."
+  },
+  "servers": [
+    {
+      "url": "http://127.0.0.1:3738/v1"
+    }
+  ],
+  "security": [
+    {
+      "bearer": []
+    }
+  ],
+  "paths": {
+    "/health": {
+      "get": {
+        "operationId": "health",
+        "summary": "상태와 디스크 여유 확인",
+        "responses": {
+          "200": {
+            "description": "상태와 디스크 여유 확인",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Health"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "오류 메시지",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/capabilities": {
+      "get": {
+        "operationId": "capabilities",
+        "summary": "설치한 모델과 지원 범위 조회",
+        "responses": {
+          "200": {
+            "description": "설치한 모델과 지원 범위 조회",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Capabilities"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "오류 메시지",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/assets": {
+      "post": {
+        "operationId": "upload",
+        "summary": "원본 바이너리 업로드 후 PNG로 저장",
+        "requestBody": {
+          "required": true,
+          "description": "최대 24MiB, 16,777,216화소. multipart를 사용하지 않습니다.",
+          "content": {
+            "image/png": {
+              "schema": {
+                "type": "string",
+                "format": "binary"
+              }
+            },
+            "image/jpeg": {
+              "schema": {
+                "type": "string",
+                "format": "binary"
+              }
+            },
+            "image/webp": {
+              "schema": {
+                "type": "string",
+                "format": "binary"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "원본 바이너리 업로드 후 PNG로 저장",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Asset"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "오류 메시지",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/assets/{id}": {
+      "get": {
+        "operationId": "download",
+        "summary": "이미지 다운로드",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^asset_[a-f0-9]{32}$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "이미지 다운로드",
+            "content": {
+              "image/png": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "오류 메시지",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/jobs": {
+      "post": {
+        "operationId": "submit",
+        "summary": "작업 등록",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "schema": {
+              "type": "string",
+              "pattern": "^[-A-Za-z0-9_.:]{1,128}$"
+            },
+            "description": "토큰별 요청 키입니다. 같은 요청의 재시도에 재사용하세요."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Request"
+              },
+              "example": {
+                "prompt": "달빛 아래 핀 수련",
+                "seed": 42,
+                "width": 1024,
+                "height": 1024
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "작업 등록",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Job"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "오류 메시지",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "operationId": "list",
+        "summary": "최근 작업부터 조회",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "limit",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 50
+            }
+          },
+          {
+            "in": "query",
+            "name": "offset",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "최근 작업부터 조회",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Jobs"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "오류 메시지",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/jobs/{id}": {
+      "get": {
+        "operationId": "status",
+        "summary": "작업 상세 조회",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^job_[a-f0-9]{32}$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "작업 상세 조회",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Job"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "오류 메시지",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/jobs/{id}/events": {
+      "get": {
+        "operationId": "events",
+        "summary": "작업의 현재 상태와 이후 변경을 SSE로 전달",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^job_[a-f0-9]{32}$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "작업의 현재 상태와 이후 변경을 SSE로 전달",
+            "content": {
+              "text/event-stream": {
+                "schema": {
+                  "type": "string",
+                  "description": "각 data 행은 Job 객체의 JSON입니다. 최종 상태에서 연결을 닫습니다."
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "오류 메시지",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/jobs/{id}/cancel": {
+      "post": {
+        "operationId": "cancel",
+        "summary": "대기 또는 실행 중인 작업 취소",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^job_[a-f0-9]{32}$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "대기 또는 실행 중인 작업 취소",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Job"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "오류 메시지",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "bearer": {
+        "type": "http",
+        "scheme": "bearer"
+      }
+    },
+    "schemas": {
+      "Error": {
+        "type": "object",
+        "properties": {
+          "error": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "error",
+          "message"
+        ]
+      },
+      "Health": {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "simulated": {
+            "type": "boolean"
+          },
+          "ready": {
+            "type": "boolean"
+          },
+          "loaded": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "running": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "queued": {
+            "type": "integer"
+          },
+          "free_bytes": {
+            "type": "integer"
+          },
+          "version": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "ok",
+          "simulated",
+          "ready",
+          "loaded",
+          "running",
+          "queued",
+          "free_bytes",
+          "version"
+        ]
+      },
+      "Capabilities": {
+        "type": "object",
+        "properties": {
+          "simulated": {
+            "type": "boolean"
+          },
+          "profiles": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "profile": {
+                  "type": "string",
+                  "enum": [
+                    "turbo",
+                    "omni",
+                    "base"
+                  ],
+                  "default": "turbo"
+                },
+                "available": {
+                  "type": "boolean"
+                },
+                "default_enhancer": {
+                  "type": "string",
+                  "enum": [
+                    "builtin",
+                    "heretic"
+                  ]
+                },
+                "enhancers": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "enum": [
+                          "builtin",
+                          "heretic"
+                        ]
+                      },
+                      "repo": {
+                        "type": "string"
+                      },
+                      "revision": {
+                        "type": "string"
+                      },
+                      "sha256": {
+                        "type": "string",
+                        "pattern": "^[0-9a-f]{64}$"
+                      },
+                      "layers": {
+                        "type": "integer"
+                      },
+                      "scale": {
+                        "type": "number"
+                      },
+                      "available": {
+                        "type": "boolean"
+                      },
+                      "reason": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "tested": {
+                        "type": [
+                          "object",
+                          "null"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "repo",
+                      "revision",
+                      "sha256",
+                      "layers",
+                      "scale",
+                      "available",
+                      "reason",
+                      "tested"
+                    ]
+                  }
+                },
+                "tested": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "mode": {
+                        "type": "string"
+                      },
+                      "width": {
+                        "type": "integer"
+                      },
+                      "height": {
+                        "type": "integer"
+                      },
+                      "refs": {
+                        "type": "integer"
+                      },
+                      "ref_size": {
+                        "type": [
+                          "integer",
+                          "null"
+                        ]
+                      },
+                      "mask": {
+                        "type": "boolean"
+                      },
+                      "seconds": {
+                        "type": "number"
+                      },
+                      "peak_gib": {
+                        "type": "number"
+                      }
+                    },
+                    "required": [
+                      "mode",
+                      "width",
+                      "height",
+                      "refs",
+                      "ref_size",
+                      "mask",
+                      "seconds",
+                      "peak_gib"
+                    ]
+                  }
+                },
+                "reason": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "steps": {
+                  "type": "integer"
+                },
+                "cfg": {
+                  "type": "number"
+                },
+                "revision": {
+                  "type": "string"
+                },
+                "adapter": {
+                  "type": [
+                    "object",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "profile",
+                "available",
+                "default_enhancer",
+                "enhancers",
+                "tested",
+                "reason",
+                "steps",
+                "cfg",
+                "revision",
+                "adapter"
+              ]
+            }
+          },
+          "limits": {
+            "type": "object"
+          },
+          "modes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "prompt_modes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "offline": {
+            "type": "boolean"
+          },
+          "queue_concurrency": {
+            "type": "integer"
+          },
+          "reference_size": {
+            "type": "object"
+          },
+          "reference_note": {
+            "type": "string"
+          },
+          "upload_types": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "simulated",
+          "profiles",
+          "limits",
+          "modes",
+          "prompt_modes",
+          "offline",
+          "queue_concurrency",
+          "reference_size",
+          "reference_note",
+          "upload_types"
+        ]
+      },
+      "Request": {
+        "type": "object",
+        "properties": {
+          "prompt": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4000,
+            "description": "공백만 있는 문장은 거절합니다. 원문 모드에서는 앞뒤 공백도 유지합니다."
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "generate",
+              "edit",
+              "enhance"
+            ],
+            "default": "generate",
+            "description": "enhance는 문장만 반환합니다."
+          },
+          "profile": {
+            "type": "string",
+            "enum": [
+              "turbo",
+              "omni",
+              "base"
+            ],
+            "default": "turbo"
+          },
+          "prompt_mode": {
+            "type": "string",
+            "enum": [
+              "direct",
+              "enhance"
+            ],
+            "default": "direct"
+          },
+          "enhancer": {
+            "type": "string",
+            "enum": [
+              "auto",
+              "builtin",
+              "heretic"
+            ],
+            "description": "보완 요청에만 사용합니다. 생략 또는 auto이면 프로필의 default_enhancer를 사용합니다. heretic은 Omni 전용입니다. 응답에는 확정된 값을 반환합니다."
+          },
+          "source_job_id": {
+            "type": "string",
+            "pattern": "^job_[a-f0-9]{32}$",
+            "description": "검토 후 직접 실행할 때 적용한 보완 작업 ID입니다. 같은 모델과 순서가 같은 참조가 필요합니다."
+          },
+          "references": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^asset_[a-f0-9]{32}$"
+            },
+            "maxItems": 10,
+            "default": [],
+            "description": "순서대로 입력합니다. 편집할 때 첫 이미지가 기준입니다."
+          },
+          "mask": {
+            "type": "string",
+            "pattern": "^asset_[a-f0-9]{32}$",
+            "description": "첫 이미지와 크기가 같은 흑백 이미지입니다. 흰색을 수정하고 검정은 보존합니다."
+          },
+          "width": {
+            "type": "integer",
+            "minimum": 256,
+            "maximum": 2048,
+            "multipleOf": 32,
+            "default": 1024
+          },
+          "height": {
+            "type": "integer",
+            "minimum": 256,
+            "maximum": 2048,
+            "multipleOf": 32,
+            "default": 1024
+          },
+          "seed": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 2147483647,
+            "description": "생략하면 자동 선택합니다. 마지막 시드까지 범위 안에 있어야 합니다."
+          },
+          "count": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 4,
+            "default": 1
+          },
+          "strength": {
+            "type": "number",
+            "minimum": 0.15,
+            "maximum": 1,
+            "default": 1
+          },
+          "transparent": {
+            "type": "boolean",
+            "default": false,
+            "description": "투명 배경 지시문을 추가하고 결과 알파 채널을 검사합니다."
+          }
+        },
+        "required": [
+          "prompt"
+        ],
+        "additionalProperties": false,
+        "allOf": [
+          {
+            "if": {
+              "anyOf": [
+                {
+                  "properties": {
+                    "mode": {
+                      "const": "enhance"
+                    }
+                  },
+                  "required": [
+                    "mode"
+                  ]
+                },
+                {
+                  "properties": {
+                    "prompt_mode": {
+                      "const": "enhance"
+                    }
+                  },
+                  "required": [
+                    "prompt_mode"
+                  ]
+                }
+              ]
+            },
+            "then": {
+              "properties": {
+                "source_job_id": false
+              }
+            },
+            "else": {
+              "properties": {
+                "enhancer": false
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "enhancer": {
+                  "const": "heretic"
+                }
+              },
+              "required": [
+                "enhancer"
+              ]
+            },
+            "then": {
+              "properties": {
+                "profile": {
+                  "const": "omni"
+                }
+              },
+              "required": [
+                "profile"
+              ]
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "mode": {
+                  "const": "edit"
+                }
+              },
+              "required": [
+                "mode"
+              ]
+            },
+            "then": {
+              "required": [
+                "references"
+              ],
+              "properties": {
+                "references": {
+                  "minItems": 1
+                }
+              }
+            },
+            "else": {
+              "properties": {
+                "mask": false,
+                "strength": {
+                  "const": 1
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "mode": {
+                  "const": "generate"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "references": {
+                  "maxItems": 0
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "mode": {
+                  "const": "enhance"
+                }
+              },
+              "required": [
+                "mode"
+              ]
+            },
+            "then": {
+              "properties": {
+                "count": {
+                  "const": 1
+                },
+                "transparent": {
+                  "const": false
+                }
+              }
+            }
+          }
+        ]
+      },
+      "Asset": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^asset_[a-f0-9]{32}$"
+          },
+          "width": {
+            "type": "integer"
+          },
+          "height": {
+            "type": "integer"
+          },
+          "bytes": {
+            "type": "integer"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "inputs",
+              "outputs"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "width",
+          "height",
+          "bytes",
+          "kind"
+        ]
+      },
+      "Output": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^asset_[a-f0-9]{32}$"
+          },
+          "width": {
+            "type": "integer"
+          },
+          "height": {
+            "type": "integer"
+          },
+          "bytes": {
+            "type": "integer"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "inputs",
+              "outputs"
+            ]
+          },
+          "seed": {
+            "type": "integer"
+          },
+          "seconds": {
+            "type": "number"
+          },
+          "alpha_min": {
+            "type": "integer"
+          },
+          "alpha_max": {
+            "type": "integer"
+          },
+          "clear_pixels": {
+            "type": "integer"
+          },
+          "warning": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "width",
+          "height",
+          "bytes",
+          "kind",
+          "seed",
+          "seconds",
+          "alpha_min",
+          "alpha_max",
+          "clear_pixels",
+          "warning"
+        ]
+      },
+      "Job": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^job_[a-f0-9]{32}$"
+          },
+          "created": {
+            "type": "integer"
+          },
+          "started": {
+            "type": "integer"
+          },
+          "ended": {
+            "type": "integer"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "queued",
+              "running",
+              "cancelling",
+              "cancelled",
+              "failed",
+              "interrupted",
+              "succeeded"
+            ]
+          },
+          "request": {
+            "$ref": "#/components/schemas/Request"
+          },
+          "model": {
+            "type": "object",
+            "properties": {
+              "enhancer": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "enum": [
+                      "builtin",
+                      "heretic"
+                    ]
+                  },
+                  "repo": {
+                    "type": "string"
+                  },
+                  "revision": {
+                    "type": "string"
+                  },
+                  "sha256": {
+                    "type": "string",
+                    "pattern": "^[0-9a-f]{64}$"
+                  },
+                  "layers": {
+                    "type": "integer"
+                  },
+                  "scale": {
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "id",
+                  "repo",
+                  "revision",
+                  "sha256",
+                  "layers",
+                  "scale"
+                ]
+              }
+            },
+            "required": []
+          },
+          "enhancement": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "enum": [
+                  "builtin",
+                  "heretic"
+                ]
+              },
+              "prompt": {
+                "type": "string"
+              },
+              "layers": {
+                "type": "integer"
+              },
+              "seconds": {
+                "type": "number"
+              },
+              "cache_hit": {
+                "type": "boolean"
+              },
+              "missing_quotes": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "원문 큰따옴표 안의 문구 중 보완문에 그대로 남지 않은 항목입니다."
+              }
+            },
+            "required": [
+              "id",
+              "prompt",
+              "layers",
+              "seconds",
+              "cache_hit"
+            ]
+          },
+          "progress": {
+            "type": "object"
+          },
+          "applied_prompt": {
+            "type": "string"
+          },
+          "outputs": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Output"
+            }
+          },
+          "error": {
+            "type": "string"
+          },
+          "metrics": {
+            "type": "object"
+          }
+        },
+        "required": [
+          "id",
+          "state",
+          "created",
+          "request",
+          "model",
+          "outputs"
+        ]
+      },
+      "Jobs": {
+        "type": "object",
+        "properties": {
+          "jobs": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Job"
+            }
+          },
+          "pending": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^job_[a-f0-9]{32}$"
+            }
+          }
+        },
+        "required": [
+          "jobs",
+          "pending"
+        ]
+      }
+    }
+  }
+}

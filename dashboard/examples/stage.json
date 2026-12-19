@@ -1,0 +1,38 @@
+{
+  "name": "stage",
+  "wall_s": 102.387,
+  "req": {
+    "profile": "turbo",
+    "prompt": "Moody cinematic concert photograph, a single bright red electric guitar on a stand in an empty dark club stage, violet spotlights and glowing cobalt blue smoke, lens flares, atmospheric, shot on film, no people or lettering.",
+    "mode": "generate",
+    "width": 1024,
+    "height": 1024,
+    "seed": 42
+  },
+  "refs": [],
+  "mask": false,
+  "event": "done",
+  "applied_prompt": "Moody cinematic concert photograph, a single bright red electric guitar on a stand in an empty dark club stage, violet spotlights and glowing cobalt blue smoke, lens flares, atmospheric, shot on film, no people or lettering.",
+  "outputs": [
+    {
+      "seed": 42,
+      "seconds": 102.371,
+      "alpha_min": 249,
+      "alpha_max": 255,
+      "clear_pixels": 0,
+      "warning": null
+    }
+  ],
+  "steps": 8,
+  "cfg": 1.0,
+  "negative_prompt": null,
+  "load_s": 0,
+  "seconds": 102.38,
+  "peak_bytes": 23691761584,
+  "compute_precision": "float16",
+  "swap_before_mb": 103.56,
+  "swap_after_mb": 103.56,
+  "reference_size": null,
+  "lora_layers": 0,
+  "lora_scale": null
+}

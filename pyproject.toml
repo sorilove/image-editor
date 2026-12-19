@@ -1,0 +1,24 @@
+[project]
+name = "atelier-local"
+version = "0.1.0"
+requires-python = ">=3.12,<3.13"
+dependencies = ["pillow==13.0.0"]
+
+# The dashboard, upload validator and test worker only need Pillow.
+[project.optional-dependencies]
+engine = [
+  "mflux; (sys_platform == 'darwin' and platform_machine == 'arm64') or (sys_platform == 'linux' and platform_machine == 'x86_64')",
+  "mlx==0.32.5; sys_platform == 'darwin' and platform_machine == 'arm64'",
+  "mlx-metal==0.32.5; sys_platform == 'darwin' and platform_machine == 'arm64'",
+  "mlx[cuda13]==0.32.2; sys_platform == 'linux' and platform_machine == 'x86_64'",
+]
+
+[tool.uv]
+constraint-dependencies = [
+  "huggingface-hub==1.33.0",
+  "transformers==5.21.0",
+  "torch==2.14.1",
+]
+
+[tool.uv.sources]
+mflux = { git = "https://github.com/mflux-community/mflux.git", rev = "6fd387f1b8a847936aabcad472698ebef708797f" }

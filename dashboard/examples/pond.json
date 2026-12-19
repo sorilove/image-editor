@@ -1,0 +1,38 @@
+{
+  "name": "pond",
+  "wall_s": 103.075,
+  "req": {
+    "profile": "turbo",
+    "prompt": "An exquisite luminous vermilion orange and white koi with long flowing translucent silk fins, swimming in a graceful S curve through deep midnight teal water among blooming pale blush pink water lilies and oversized jade lily pads. Top down, the single large fish is the focal point. Flecks of gold leaf and delicate golden ripples, intricate scales. Contemporary Japanese fine art print, hand painted gouache on textured paper, rich saturated color, cinematic contrast, full bleed, no text.",
+    "mode": "generate",
+    "width": 1024,
+    "height": 1024,
+    "seed": 42
+  },
+  "refs": [],
+  "mask": false,
+  "event": "done",
+  "applied_prompt": "An exquisite luminous vermilion orange and white koi with long flowing translucent silk fins, swimming in a graceful S curve through deep midnight teal water among blooming pale blush pink water lilies and oversized jade lily pads. Top down, the single large fish is the focal point. Flecks of gold leaf and delicate golden ripples, intricate scales. Contemporary Japanese fine art print, hand painted gouache on textured paper, rich saturated color, cinematic contrast, full bleed, no text.",
+  "outputs": [
+    {
+      "seed": 42,
+      "seconds": 99.205,
+      "alpha_min": 242,
+      "alpha_max": 255,
+      "clear_pixels": 0,
+      "warning": null
+    }
+  ],
+  "steps": 8,
+  "cfg": 1.0,
+  "negative_prompt": null,
+  "load_s": 0.815,
+  "seconds": 99.215,
+  "peak_bytes": 23561216260,
+  "compute_precision": "float16",
+  "swap_before_mb": 103.56,
+  "swap_after_mb": 103.56,
+  "reference_size": null,
+  "lora_layers": 0,
+  "lora_scale": null
+}

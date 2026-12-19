@@ -1,0 +1,34 @@
+{
+  "name": "atelier-local",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "engines": {
+    "node": ">=24.12.0"
+  },
+  "scripts": {
+    "setup": "node scripts/manage.mjs setup",
+    "setup:engine": "node scripts/manage.mjs setup --engine",
+    "dev": "npm run build && node dist/server/main.js --dev",
+    "build": "tsc -p tsconfig.json",
+    "start": "node dist/server/main.js",
+    "test": "npm run build && node --test dist/tests/*.test.js",
+    "verify": "node scripts/manage.mjs python scripts/models.py --verify",
+    "models": "node scripts/manage.mjs python scripts/models.py",
+    "models:rewriters": "node scripts/manage.mjs python scripts/models.py --rewriters",
+    "verify:rewriters": "node scripts/manage.mjs python scripts/models.py --rewriters --verify",
+    "bench:rewriters": "node scripts/manage.mjs python scripts/benchmark_rewriters.py",
+    "probe:rewriters": "node scripts/manage.mjs python scripts/probe_rewriter.py",
+    "token": "node dist/server/token.js",
+    "spec": "npm run build && node dist/scripts/spec.js",
+    "agent": "node scripts/client.mjs",
+    "bench": "node scripts/manage.mjs python scripts/benchmark.py",
+    "token:dev": "node dist/server/token.js --dev",
+    "models:all": "npm run models && npm run models:rewriters",
+    "verify:all": "npm run verify && npm run verify:rewriters"
+  },
+  "devDependencies": {
+    "@types/node": "24.19.5",
+    "typescript": "5.9.3"
+  }
+}
