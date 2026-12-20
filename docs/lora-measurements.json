@@ -1,0 +1,270 @@
+{
+  "date": "2026-12-19",
+  "platform": "win32",
+  "gpu": "NVIDIA GeForce RTX 3090, 24576 MiB",
+  "mlx": "0.32.2",
+  "engine": "mflux@6fd387f1b8a847936aabcad472698ebef708797f",
+  "revision": "f5c8cc79a6741026a6057546012fba3b0a4b5b25",
+  "recipe": "38d9f38a870fa16910e764870624f95998b0d4befb481d78468d4292b1022602",
+  "adapter_bytes": 218175521,
+  "resolution": 512,
+  "system": {
+    "training_samples": 470,
+    "vram_training_max_mib": 12486,
+    "vram_entire_pilot_max_mib": 22487,
+    "ram_free_training_min_mib": 47086,
+    "ram_free_training_max_mib": 50448
+  },
+  "training": {
+    "steps": 300,
+    "seed": 42,
+    "images_per_epoch": 12,
+    "epochs": 25,
+    "seconds": 532.696,
+    "loaded_s": 15.796,
+    "training_ready_s": 22.484,
+    "first_step_s": 6.156,
+    "first_lap_s": 43.312,
+    "later_mean_s": 1.444,
+    "later_median_s": 1.468,
+    "mlx_peak_bytes": 11161126880,
+    "checkpoints": [
+      {
+        "step": 100,
+        "save_s": 23.141,
+        "bytes": 466710547,
+        "changed_layers": 224,
+        "adapter_sha256": "21b2b8a452d54e3754ddc5e91200ef28df1be71374ee71d441168fc1b7b33832"
+      },
+      {
+        "step": 200,
+        "save_s": 24.813,
+        "bytes": 466045799,
+        "changed_layers": 224,
+        "adapter_sha256": "149145b1ef2156519f973b8a40e8b89385ee10f314fca5550d5f86a492c49790"
+      },
+      {
+        "step": 300,
+        "save_s": 22.734,
+        "bytes": 465924958,
+        "changed_layers": 224,
+        "adapter_sha256": "a9e0466e8e46173663d12411afd88f16074e66b1180569950e38c655bb90f4b5"
+      }
+    ]
+  },
+  "palette": {
+    "plain-12-42": {
+      "orange": 0.00002,
+      "cream": 0.00014,
+      "navy": 0
+    },
+    "plain-12-43": {
+      "orange": 0.00002,
+      "cream": 0.00037,
+      "navy": 0
+    },
+    "plain-13-42": {
+      "orange": 0.00169,
+      "cream": 0,
+      "navy": 0.00377
+    },
+    "plain-13-43": {
+      "orange": 0,
+      "cream": 0.00001,
+      "navy": 0.00065
+    },
+    "plain-14-42": {
+      "orange": 0,
+      "cream": 0.00001,
+      "navy": 0.00073
+    },
+    "plain-14-43": {
+      "orange": 0,
+      "cream": 0,
+      "navy": 0.07946
+    },
+    "early": {
+      "orange": 0.00029,
+      "cream": 0.00118,
+      "navy": 0.00617
+    },
+    "scale": {
+      "orange": 0,
+      "cream": 0.0003,
+      "navy": 0
+    },
+    "middle": {
+      "orange": 0.00026,
+      "cream": 0.79629,
+      "navy": 0.02922
+    },
+    "final-12-42": {
+      "orange": 0.00002,
+      "cream": 0.00017,
+      "navy": 0
+    },
+    "final-12-43": {
+      "orange": 0,
+      "cream": 0.00014,
+      "navy": 0
+    },
+    "final-13-42": {
+      "orange": 0,
+      "cream": 0.00004,
+      "navy": 0.06754
+    },
+    "final-13-43": {
+      "orange": 0,
+      "cream": 0.22569,
+      "navy": 0.00004
+    },
+    "final-14-42": {
+      "orange": 0,
+      "cream": 0.00043,
+      "navy": 0.00002
+    },
+    "final-14-43": {
+      "orange": 0,
+      "cream": 0.00007,
+      "navy": 0.00014
+    },
+    "restored": {
+      "orange": 0.00002,
+      "cream": 0.00014,
+      "navy": 0
+    }
+  },
+  "edits": {
+    "plain-edit-0": {
+      "protected_pixels": 113148,
+      "protected_changes": 0,
+      "edited_pixels": 144503
+    },
+    "plain-edit-1": {
+      "protected_pixels": 113148,
+      "protected_changes": 0,
+      "edited_pixels": 146599
+    },
+    "plain-edit-2": {
+      "protected_pixels": 113148,
+      "protected_changes": 0,
+      "edited_pixels": 146975
+    },
+    "final-edit-0": {
+      "protected_pixels": 113148,
+      "protected_changes": 0,
+      "edited_pixels": 144422
+    },
+    "final-edit-1": {
+      "protected_pixels": 113148,
+      "protected_changes": 0,
+      "edited_pixels": 143479
+    },
+    "final-edit-2": {
+      "protected_pixels": 113148,
+      "protected_changes": 0,
+      "edited_pixels": 147080
+    }
+  },
+  "restored_changes": 0,
+  "scale_changes": 262144,
+  "pair_changes": {
+    "final-12-42": 262115,
+    "final-12-43": 261881,
+    "final-13-42": 262032,
+    "final-13-43": 217105,
+    "final-14-42": 261772,
+    "final-14-43": 261759,
+    "final-edit-0": 133490,
+    "final-edit-1": 137900,
+    "final-edit-2": 133424
+  },
+  "regression": {
+    "turbo": {
+      "state": "succeeded",
+      "seconds": 10.5,
+      "layers": 0,
+      "enhancer": null
+    },
+    "enhance": {
+      "state": "succeeded",
+      "seconds": 11,
+      "layers": null,
+      "enhancer": "heretic"
+    },
+    "omni": {
+      "state": "succeeded",
+      "seconds": 32.078,
+      "layers": 224,
+      "enhancer": null
+    }
+  },
+  "probe_512": {
+    "comparison": {
+      "tensors": 384,
+      "max_abs_diff": 0.00005660607712343335
+    },
+    "inference": {
+      "plain": {
+        "lora_layers": 0,
+        "seconds": 33.656,
+        "peak_bytes": 19450880656
+      },
+      "applied": {
+        "lora_layers": 224,
+        "seconds": 35.094,
+        "peak_bytes": 19568353936
+      },
+      "edit": {
+        "lora_layers": 224,
+        "seconds": 29.922,
+        "peak_bytes": 20633363024
+      },
+      "restored": {
+        "lora_layers": 0,
+        "seconds": 31.828,
+        "peak_bytes": 19450880720
+      },
+      "changed_pixels": 221135,
+      "protected_changes": 0,
+      "edited_pixels": 65128,
+      "restored_changes": 0
+    }
+  },
+  "follow_up_scale_1": {
+    "full-200-12": {
+      "orange": 0.11877,
+      "cream": 0.85721,
+      "navy": 0.02121
+    },
+    "full-300-12": {
+      "orange": 0,
+      "cream": 0.00005,
+      "navy": 0.09554
+    },
+    "full-300-13": {
+      "orange": 0,
+      "cream": 0.00022,
+      "navy": 0.07005
+    },
+    "full-300-14": {
+      "orange": 0.00001,
+      "cream": 0.0005,
+      "navy": 0
+    }
+  },
+  "queue_recovery": {
+    "cancelled_at": 4,
+    "restored_start": 4,
+    "restored_checkpoints": [
+      8,
+      12
+    ],
+    "restored_state": "succeeded",
+    "adapter_sha256": "99a2ab2f4a102a194a190814be5e71611ab324e3b76c367e4111964f1cb7bd32",
+    "job_state": "succeeded",
+    "job_lora_layers": 224,
+    "job_lora_scale": 0.8,
+    "digest_matches": true
+  }
+}

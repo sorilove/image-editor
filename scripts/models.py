@@ -13,6 +13,10 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 LOCK = ROOT / "models.lock.json"
+TURBO_LOCK = ROOT / "omni-turbo.lock.json"
+UPSCALER_LOCK = ROOT / "upscaler.lock.json"
+DIFFUSERS_LOCK = ROOT / "diffusers.lock.json"
+Q8_LOCK = ROOT / "pytorch-q8.lock.json"
 MODELS = ROOT / "models"
 
 
@@ -118,37 +122,96 @@ def install_group(group, info, known, manifest, verify):
     with concurrent.futures.ThreadPoolExecutor(5) as pool:
         verified = list(pool.map(ensure, info["files"]))
     known.update(verified)
-    if group == "loras/omni-v0.1":
-        lines = (folder / "SHA256SUMS").read_text(encoding="utf-8").splitlines()
+    if group.startswith("loras/omni-"):
+        lines = (MODELS / "loras/omni-v0.1/SHA256SUMS").read_text(encoding="utf-8").splitlines()
         for sha, path in verified:
             if path.name != "SHA256SUMS" and not any(
                 row.split() == [sha, path.name] for row in lines
             ):
                 raise ValueError(f"Publisher checksum mismatch {path}")
-    receipt = {
-        "lock": digest(manifest),
-        "files": {
-            p.relative_to(folder).as_posix(): str(p.stat().st_mtime_ns)
-            for _, p in verified
-        },
-    }
+    # An engine can install just the shared part of another inventory.
+    # Retain prior stamps only for the exact same pinned inventory. Readers
+    # still check the current size and mtime of each file they need.
+    previous = {}
+    receipt_path = folder / ".verified.json"
+    if receipt_path.is_file():
+        try:
+            saved = json.loads(receipt_path.read_bytes())
+            if saved.get("lock") == digest(manifest) and isinstance(saved.get("files"), dict):
+                previous = saved["files"]
+        except (ValueError, AttributeError):
+            pass
+    previous.update({
+        p.relative_to(folder).as_posix(): str(p.stat().st_mtime_ns)
+        for _, p in verified
+    })
+    receipt = {"lock": digest(manifest), "files": previous}
+    if group in ("base-q8", "turbo-q8"):
+        for name in ("vae/0.safetensors", "vae/model.safetensors.index.json"):
+            receipt["files"].pop(name, None)
     with tempfile.NamedTemporaryFile(dir=folder, delete=False) as tmp:
         tmp.write(json.dumps(receipt).encode())
-    os.replace(tmp.name, folder / ".verified.json")
+    os.replace(tmp.name, receipt_path)
     print(f"{group}: verified {len(verified)} files", flush=True)
+
+
+def select_files(manifest, group, files, args):
+    # Use one physical VAE and one checkpoint per text precision. MFLUX
+    # still reads each profile's small config files during initialization.
+    if manifest == DIFFUSERS_LOCK:
+        if group != "diffusers/qwen21":
+            return []
+        includes_bf16 = args.text_bf16 or (MODELS / group / "text_encoder/model.safetensors.index.json").exists()
+        return [f for f in files if (
+            (f["path"].startswith("text_encoder/") and includes_bf16)
+            or (not f["path"].startswith("text_encoder/") and not args.text_bf16
+                and (args.pytorch or f["path"].startswith("vae/")))
+        )]
+    if manifest == LOCK and group in ("base-q8", "turbo-q8"):
+        if args.pytorch or args.text_q8:
+            return [f for f in files if group == "base-q8" and f["path"].startswith("text_encoder/")]
+        return [f for f in files if (
+            not f["path"].startswith("vae/") or f["path"] == "vae/config.json"
+        ) and (
+            group != "turbo-q8" or not f["path"].startswith("text_encoder/") or f["path"] == "text_encoder/config.json"
+        )]
+    return files
 
 
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--verify", action="store_true")
-    parser.add_argument(
+    selection = parser.add_mutually_exclusive_group()
+    selection.add_argument("--pytorch", "--pytorch-q8", action="store_true", help="Diffusers Q8 and shared components")
+    selection.add_argument("--text-q8", action="store_true", help="Shared Qwen3-VL Q8 text model")
+    selection.add_argument("--text-bf16", action="store_true", help="Optional shared Qwen3-VL BF16 text model")
+    selection.add_argument("--omni-turbo", action="store_true", help="Only the Omni accelerators")
+    selection.add_argument("--upscaler", action="store_true", help="Only the Real-ESRGAN upscaler")
+    selection.add_argument(
         "--rewriters", action="store_true", help="Only the prompt adapter and notices"
     )
     args = parser.parse_args()
-    manifest = ROOT / "rewriters.lock.json" if args.rewriters else LOCK
+    manifests = [LOCK, DIFFUSERS_LOCK, TURBO_LOCK, UPSCALER_LOCK]
+    if args.rewriters:
+        manifests = [ROOT / "rewriters.lock.json"]
+    elif args.text_q8:
+        manifests = [LOCK]
+    elif args.text_bf16:
+        manifests = [DIFFUSERS_LOCK]
+    elif args.pytorch:
+        manifests = [DIFFUSERS_LOCK, Q8_LOCK, LOCK, TURBO_LOCK, UPSCALER_LOCK, ROOT / "rewriters.lock.json"]
+    elif args.omni_turbo:
+        manifests = [TURBO_LOCK]
+    elif args.upscaler:
+        manifests = [UPSCALER_LOCK]
     known = {}
-    for group, info in json.loads(manifest.read_bytes()).items():
-        install_group(group, info, known, manifest, args.verify)
+    for manifest in manifests:
+        for group, info in json.loads(manifest.read_bytes()).items():
+            if args.text_q8 and group != "base-q8":
+                continue
+            files = select_files(manifest, group, info["files"], args)
+            if files:
+                install_group(group, {**info, "files": files}, known, manifest, args.verify)
 
 
 if __name__ == "__main__":

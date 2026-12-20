@@ -13,7 +13,7 @@ server_running(){
 }
 if ! server_running; then
   if [[ ! -f dist/server/main.js || ! -x .venv/bin/python ]]; then
-    print "설치.command를 먼저 실행해 주세요."
+    print "macOS-설치.command를 먼저 실행해 주세요."
     exit 1
   fi
   if [[ "${1:-}" != "--no-open" ]]; then
@@ -22,7 +22,7 @@ if ! server_running; then
       if server_running; then open http://127.0.0.1:3738/; break; fi
     done) &
   fi
-  print "이 창을 열어 두세요. 종료하려면 종료.command 또는 Control+C를 사용하세요."
+  print "이 창을 열어 두세요. 종료하려면 macOS-종료.command 또는 Control+C를 사용하세요."
   exec node dist/server/main.js
 fi
 print "Atelier http://127.0.0.1:3738"

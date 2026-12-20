@@ -1,23 +1,14 @@
 """Scoped prompt-only LoRA for Atelier's serial MLX worker."""
 
-import hashlib
 import io
-import json
 import time
 from contextlib import contextmanager
-from pathlib import Path
 
 import mlx.core as mx
 from mlx import nn
 from mflux.models.common.lora.layer.linear_lora_layer import LoRALinear
-
-ROOT = Path(__file__).resolve().parents[1]
-GROUP = "rewriters/qwen3vl-heretic"
-TARGETS = (("mlp", "down_proj", 6, 12288), ("self_attn", "o_proj", 7, 4096))
-
-
-class EnhancementError(RuntimeError):
-    """Refuse this job without disabling the image profile."""
+from profiles import OMNI_PROFILES
+from prompt_shared import TARGETS, heretic_bytes, korean_instruction, korean_text
 
 
 class _ReplyCache(dict):
@@ -42,21 +33,8 @@ class _Projection(LoRALinear):
 
 
 def _weights(expected):
-    info = json.loads((ROOT / "rewriters.lock.json").read_bytes())[GROUP]
-    (entry,) = (e for e in info["files"] if e["path"].endswith(".safetensors"))
-    if expected is not None and (
-        expected.get("id") != "heretic"
-        or expected.get("sha256") != entry["sha256"]
-        or expected.get("revision") != info["revision"]
-    ):
-        raise ValueError("Queued Heretic version changed")
-    path = ROOT / "models" / GROUP / entry["path"]
-    if path.is_symlink() or path.stat().st_size != entry["size"]:
-        raise ValueError("Heretic adapter missing or invalid")
-    raw = path.read_bytes()
-    if hashlib.sha256(raw).hexdigest() != entry["sha256"]:
-        raise ValueError("Heretic checksum mismatch")
-    return mx.load(io.BytesIO(raw), format="safetensors"), entry["sha256"]
+    raw, sha = heretic_bytes(expected)
+    return mx.load(io.BytesIO(raw), format="safetensors"), sha
 
 
 def _bindings(model, weights):
@@ -71,16 +49,18 @@ def _bindings(model, weights):
             prefix = f"text_encoders.transformer.model.layers.{i}.{group}.{name}"
             down = weights[prefix + ".lora_down.weight"]
             up = weights[prefix + ".lora_up.weight"]
+            q8 = (isinstance(base, nn.QuantizedLinear) and base.bits == 8
+                  and base.weight.shape == (4096, size // 4))
+            bf16 = (isinstance(base, nn.Linear) and base.weight.dtype == mx.bfloat16
+                    and base.weight.shape == (4096, size))
             if (
-                not isinstance(base, nn.QuantizedLinear)
-                or base.bits != 8
-                or base.weight.shape != (4096, size // 4)
+                not (q8 or bf16)
                 or down.dtype != mx.float32
                 or up.dtype != mx.float32
                 or down.shape != (1, size)
                 or up.shape != (4096, 1)
             ):
-                raise ValueError(f"Unexpected Q8/rank-one shapes at {prefix}")
+                raise ValueError(f"Unexpected text projection/rank-one shapes at {prefix}")
             pairs.append((parent, name, base, _Projection(base, down, up)))
     return pairs
 
@@ -112,14 +92,20 @@ class Rewriter:
     def __init__(self):
         self.caches = {}
 
+    def korean(self, model, prompt):
+        # Translate the final rewrite only. Never send the reference images or
+        # let translation reads change the rewrite cache's hit flag.
+        with scoped(model, [], self.caches.setdefault("ko", {})):
+            return korean_text(model._vision_reply(korean_instruction(prompt), [], 1024))
+
     def rewrite(self, model, req, paths):
         start = time.monotonic()
         kind = req.get("enhancer", "auto")
         if kind == "auto":
-            kind = "heretic" if req["profile"] == "omni" else "builtin"
+            kind = "heretic" if req["profile"] in OMNI_PROFILES else "builtin"
         pairs = []
         key = kind
-        if kind == "heretic" and req["profile"] == "omni":
+        if kind == "heretic" and req["profile"] in OMNI_PROFILES:
             weights, key = _weights(req.get("enhancer_spec"))
             pairs = _bindings(model, weights)
         elif kind != "builtin":

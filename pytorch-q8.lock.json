@@ -1,0 +1,24 @@
+{
+  "diffusers/q8/base": {
+    "repo": "unsloth/Qwen-Image-2.1-GGUF",
+    "revision": "2c31ccd392b367a6637841a143813320a02dff55",
+    "files": [
+      {
+        "path": "qwen-image-2.1-Q8_0.gguf",
+        "size": 7640860384,
+        "sha256": "c0ed4b2ffd56cbe9c3df1e4a4098045256484ebe94ba5a7e4338d35ec046baa5"
+      }
+    ]
+  },
+  "diffusers/q8/turbo": {
+    "repo": "unsloth/Qwen-Image-2.1-Turbo-GGUF",
+    "revision": "bd53e520a64472adaff780da0b2f2d7eb1605e30",
+    "files": [
+      {
+        "path": "qwen-image-2.1-turbo-Q8_0.gguf",
+        "size": 7640860480,
+        "sha256": "399d2ddc3636f36456e2f5bfa57187da4e38721bc046430317f42a9eab5b1712"
+      }
+    ]
+  }
+}

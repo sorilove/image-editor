@@ -105,6 +105,6 @@
 | 속도·메모리 | 첫 실행과 모델 유지 상태를 구분한다. 서로 다른 입력으로 각 방식 5회 이상 측정해 보완 시간 중앙값, 최대 메모리, 디스크로 밀려난 메모리 양을 비교한다. 캐시 재사용 시간은 분리한다. |
 | 대시보드·API | 인터넷을 끊고 미리보기·적용·취소·기록 복원·잘못된 파일·중복 요청을 검사한다. [API 명세 생성 코드](../scripts/spec.ts)와 [에이전트 안내](IMAGE-API-AGENT.ko.md)를 갱신하고 `npm test`, `npm run spec`, API 명세 검사와 브라우저 검증을 수행한다. |
 
-**적용과 복구**　구조·실행·분리 시험을 통과했다. 후속 요청에 맞춰 Omni에서 Heretic을 자동 선택하고 기존 보완도 비교용으로 제공한다. 거절 감소 여부는 별도로 판단한다. 기본값을 되돌릴 때는 서버를 끄고 `ATELIER_OMNI_ENHANCER=builtin ./시작.command`로 실행한다. 이미지 모델과 작업 기록은 유지된다.
+**적용과 복구**　구조·실행·분리 시험을 통과했다. 후속 요청에 맞춰 Omni에서 Heretic을 자동 선택하고 기존 보완도 비교용으로 제공한다. 거절 감소 여부는 별도로 판단한다. 기본값을 되돌릴 때는 서버를 끄고 `ATELIER_OMNI_ENHANCER=builtin ./macOS-시작.command`로 실행한다. 이미지 모델과 작업 기록은 유지된다.
 
 **이용 범위**　보정 파일을 추가해도 [Qwen Image 2.1](https://huggingface.co/Qwen/Qwen-Image-2.1/blob/main/LICENSE)과 [Omni](https://huggingface.co/chatrlabs/Qwen-Image-2.1-Uncensored-Omni-LoRA-v0.1/blob/main/LICENSE)의 비상업적 연구·평가 조건은 유지된다.

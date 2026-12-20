@@ -16,7 +16,7 @@
 .netrc
 _netrc
 
-# Model files and incomplete downloads. Keep the two *.lock.json inventories.
+# Model files and incomplete downloads. Keep the *.lock.json inventories.
 /models/
 *.safetensors
 *.gguf

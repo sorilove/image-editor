@@ -11,10 +11,22 @@
     "setup:auto": "node scripts/manage.mjs setup --auto",
     "start:auto": "node scripts/manage.mjs start",
     "check:images": "node scripts/check-images.mjs",
+    "check:composition:mlx": "npm run build && node tests/mlx_composition.mjs",
+    "check:training": "node scripts/manage.mjs python scripts/probe_training.py --verify --size 512",
+    "pilot:training": "npm run build && node scripts/pilot_training.mjs",
     "setup:engine": "node scripts/manage.mjs setup --engine",
+    "setup:pose": "node scripts/manage.mjs python scripts/setup_pose.py",
+    "setup:pytorch": "node scripts/manage.mjs setup --pytorch",
+    "models:pytorch": "node scripts/manage.mjs python scripts/models.py --pytorch",
+    "models:text:q8": "node scripts/manage.mjs python scripts/models.py --text-q8",
+    "models:text:bf16": "node scripts/manage.mjs python scripts/models.py --text-bf16",
+    "verify:pytorch": "node scripts/manage.mjs python scripts/models.py --pytorch --verify",
+    "models:pytorch:q8": "node scripts/manage.mjs python scripts/models.py --pytorch-q8",
+    "verify:pytorch:q8": "node scripts/manage.mjs python scripts/models.py --pytorch-q8 --verify",
     "dev": "npm run build && node dist/server/main.js --dev",
     "build": "tsc -p tsconfig.json",
     "start": "node dist/server/main.js",
+    "comfy": "node dist/server/comfy-main.js",
     "test": "npm run build && node --test dist/tests/*.test.js",
     "verify": "node scripts/manage.mjs python scripts/models.py --verify",
     "models": "node scripts/manage.mjs python scripts/models.py",
@@ -32,6 +44,10 @@
   },
   "devDependencies": {
     "@types/node": "24.19.5",
+    "@types/ws": "8.18.2",
     "typescript": "5.9.3"
+  },
+  "dependencies": {
+    "ws": "8.23.4"
   }
 }

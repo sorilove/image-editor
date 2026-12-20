@@ -1,0 +1,24 @@
+{
+  "loras/omni-turbo-8": {
+    "repo": "chatrlabs/Qwen-Image-2.1-Uncensored-Omni-LoRA-v0.1",
+    "revision": "63a5339deed64c829baef5600c8c199c64d18a58",
+    "files": [
+      {
+        "path": "chatrlabs-omni-turbo-8step-fp32.safetensors",
+        "size": 671148320,
+        "sha256": "77e8863bed85e7baebd31e242810a708e11071674e42b7c21b0ff9c88cd94b43"
+      }
+    ]
+  },
+  "loras/omni-turbo-4": {
+    "repo": "chatrlabs/Qwen-Image-2.1-Uncensored-Omni-LoRA-v0.1",
+    "revision": "63a5339deed64c829baef5600c8c199c64d18a58",
+    "files": [
+      {
+        "path": "chatrlabs-omni-turbo-4step-fp32.safetensors",
+        "size": 671148320,
+        "sha256": "9d46f2cfcf01d6980017b72e2ea11ab6ca937cd9495cb9185665e352fba543fc"
+      }
+    ]
+  }
+}

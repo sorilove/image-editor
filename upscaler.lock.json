@@ -1,0 +1,20 @@
+{
+  "upscalers/realesr-general-x4v3": {
+    "repo": "xinntao/Real-ESRGAN",
+    "revision": "v0.2.5.0",
+    "files": [
+      {
+        "path": "realesr-general-x4v3.pth",
+        "url": "https://github.com/xinntao/Real-ESRGAN/releases/download/v0.2.5.0/realesr-general-x4v3.pth",
+        "size": 4885111,
+        "sha256": "8dc7edb9ac80ccdc30c3a5dca6616509367f05fbc184ad95b731f05bece96292"
+      },
+      {
+        "path": "LICENSE",
+        "url": "https://raw.githubusercontent.com/xinntao/Real-ESRGAN/v0.2.5.0/LICENSE",
+        "size": 1519,
+        "sha256": "4a699ec4863d96a91fc265948a0c90033f7e8735d515524dcf3444736406e0c2"
+      }
+    ]
+  }
+}

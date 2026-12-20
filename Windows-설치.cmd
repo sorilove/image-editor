@@ -8,5 +8,5 @@ if errorlevel 1 (
   pause
   exit /b 1
 )
-echo Run start.cmd to start Atelier.
+echo Setup complete. Use the Windows start file to launch Atelier.
 pause

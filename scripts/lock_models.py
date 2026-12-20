@@ -35,8 +35,11 @@ def read(url):
         return f.read(2_000_000)
 
 
+TURBO = {f"loras/omni-turbo-{n}": f"chatrlabs-omni-turbo-{n}step-fp32.safetensors" for n in (8, 4)}
+
+
 def source(name):
-    repo, revision = SOURCES[name]
+    repo, revision = SOURCES["loras/omni-v0.1" if name in TURBO else name]
     obj = json.loads(
         read(f"https://huggingface.co/api/models/{repo}/revision/{revision}?blobs=true")
     )
@@ -45,7 +48,10 @@ def source(name):
     def entry(i):
         path = i["rfilename"]
         assert ".." not in path and not path.startswith("/")
-        if name.startswith("licenses"):
+        if name in TURBO:
+            if path != TURBO[name]:
+                return
+        elif name.startswith("licenses"):
             if path != "LICENSE":
                 return
         elif name.startswith("loras"):
@@ -83,12 +89,14 @@ def source(name):
     with concurrent.futures.ThreadPoolExecutor(5) as pool:
         files = list(filter(None, pool.map(entry, obj["siblings"])))
     assert len(files) == (
-        1 if name.startswith("licenses") else 4 if name.startswith("loras") else 23
+        1 if name in TURBO or name.startswith("licenses") else 4 if name.startswith("loras") else 23
     )
     return dict(repo=repo, revision=revision, files=files)
 
 
 if __name__ == "__main__":
     with concurrent.futures.ThreadPoolExecutor(3) as pool:
-        inventory = dict(zip(SOURCES, pool.map(source, SOURCES)))
+        inventory = dict(zip(SOURCES, pool.map(source, SOURCES), strict=True))
+        accelerators = dict(zip(TURBO, pool.map(source, TURBO), strict=True))
     Path("models.lock.json").write_text(json.dumps(inventory, indent=2) + "\n")
+    Path("omni-turbo.lock.json").write_text(json.dumps(accelerators, indent=2) + "\n")

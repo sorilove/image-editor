@@ -26,6 +26,28 @@ export function pythonPath(root: string, platform: string = process.platform) {
     join(root, '.venv', platform === 'win32' ? 'Scripts/python.exe' : 'bin/python');
 }
 
+// CUDA PyTorch and MLX have incompatible Python dependency and CUDA DLL sets.
+export function torchEnvironment(root: string, platform: string = process.platform) {
+  return join(root, '.runtime', 'pytorch-' + platform + '-' + process.arch);
+}
+
+export function torchPython(root: string, platform: string = process.platform) {
+  return join(torchEnvironment(root, platform), platform === 'win32' ? 'Scripts/python.exe' : 'bin/python');
+}
+
+// Asset inspection can run in either environment if one was removed after setup.
+export function appPython(root: string, platform: string = process.platform) {
+  const original = pythonPath(root, platform);
+  const torch = torchPython(root, platform);
+  return existsSync(original) || !existsSync(torch) ? original : torch;
+}
+
+export function supportsTorchInstall(gpuList: string, driver: string, compute: string) {
+  const version = driver.match(/CUDA (?:UMD )?Version:\s*(\d+)\.(\d+)/i);
+  return /^GPU \d+:/m.test(gpuList) && Number(compute.trim().split(/\r?\n/)[0]) >= 8 &&
+    (Number(version?.[1]) > 12 || (Number(version?.[1]) === 12 && Number(version?.[2]) >= 8));
+}
+
 export function backend(platform: string = process.platform, arch: string = process.arch) {
   if (platform === 'darwin' && arch === 'arm64') return 'metal';
   if ((platform === 'linux' || platform === 'win32') && arch === 'x64') return 'cuda';
@@ -49,11 +71,13 @@ export function workerEnv(): NodeJS.ProcessEnv {
   };
   const keys =
     process.platform === 'win32'
-      ? ['SystemRoot', 'USERPROFILE', 'LOCALAPPDATA', 'APPDATA', 'TEMP', 'TMP', 'PATH']
+      // NVML reads ProgramFiles to initialize nvidia-smi on Windows.
+      ? ['SystemRoot', 'ProgramFiles', 'USERPROFILE', 'LOCALAPPDATA', 'APPDATA', 'TEMP', 'TMP', 'PATH']
       : ['HOME'];
   if (process.platform !== 'win32') env.PATH = '/usr/bin:/bin:/usr/sbin:/sbin';
   if (process.platform === 'linux')
-    keys.push('LD_LIBRARY_PATH', 'CUDA_VISIBLE_DEVICES', 'CUDA_HOME', 'CUDA_PATH');
+    keys.push('LD_LIBRARY_PATH', 'CUDA_HOME', 'CUDA_PATH');
+  if (process.platform !== 'darwin') keys.push('CUDA_VISIBLE_DEVICES');
   for (const key of keys) if (process.env[key]) env[key] = process.env[key];
   return env;
 }
